@@ -1,0 +1,45 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: banking-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: tecsup
+      MYSQL_DATABASE: userbanking
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  user-banking-service:
+    build:
+      context: ../userbanking       # apunta al proyecto userbanking
+      dockerfile: Dockerfile.userbanking
+    container_name: user-banking-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/userbanking?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: tecsup
+      SERVER_PORT: 8081
+      JWT_SECRET: mysecretkey
+
+  api-rest-service:
+    build:
+      context: ../apirest          # apunta al proyecto apirest
+      dockerfile: Dockerfile.apirest
+    container_name: apirest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-banking-service
+    environment:
+      SERVER_PORT: 8080
+      user-banking.url: http://user-banking-service:8081
+
+volumes:
+  mysql-data:
+

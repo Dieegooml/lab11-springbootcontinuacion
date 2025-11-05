@@ -1,0 +1,9 @@
+server:
+    port: 8080
+
+user-banking:
+    url: http://localhost:8081
+
+spring:
+    application:
+        name: apirest
